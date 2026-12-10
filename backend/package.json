@@ -10,7 +10,7 @@
     "pretypecheck": "node scripts/generate-prisma.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "pretest": "node scripts/generate-prisma.mjs",
-    "test": "tsx --test tests/story-validator.test.ts tests/story-pack.test.ts tests/game-engine.test.ts tests/game-init-simulation.test.ts tests/persistence.integration.test.ts tests/game-service.integration.test.ts",
+    "test": "tsx --test tests/story-validator.test.ts tests/story-pack.test.ts tests/game-engine.test.ts tests/game-init-simulation.test.ts tests/persistence.integration.test.ts tests/game-service.integration.test.ts tests/game-api.integration.test.ts",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:migrate:dev": "prisma migrate dev --schema prisma/schema.prisma"
   },

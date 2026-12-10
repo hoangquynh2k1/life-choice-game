@@ -596,7 +596,8 @@ export class GameService {
 
   async startNewLife(
     userId: string,
-    idempotencyKey: string
+    idempotencyKey: string,
+    options: { requireEndedCurrentLife?: boolean } = {}
   ): Promise<PublicGameStateDto> {
     assertIdempotencyKey(idempotencyKey);
     const requestFingerprint = fingerprint("restart", {});
@@ -629,6 +630,9 @@ export class GameService {
 
       await lockCurrentGameSaveInTransaction(transaction, userId);
       const current = await loadCurrentGameSaveInTransaction(transaction, userId);
+      if (!current && options.requireEndedCurrentLife) {
+        throw new GameServiceError("SAVE_NOT_FOUND", "No current save was found.");
+      }
       if (current && !current.state.ending) {
         throw new GameServiceError(
           "RESTART_NOT_ALLOWED",

@@ -1,11 +1,20 @@
 import express from "express";
 import type { HealthResponse } from "@life-choice/shared";
+import { createGameRouter, type GameApiOptions } from "./http/game-routes.js";
 
-const app = express();
+export function createApp(gameApi?: GameApiOptions) {
+  const app = express();
 
-app.get("/api/health", (_request, response) => {
-  const health: HealthResponse = { status: "ok" };
-  response.json(health);
-});
+  app.get("/api/health", (_request, response) => {
+    const health: HealthResponse = { status: "ok" };
+    response.json(health);
+  });
 
-export { app };
+  if (gameApi) {
+    app.use("/api", createGameRouter(gameApi));
+  }
+
+  return app;
+}
+
+export const app = createApp();
