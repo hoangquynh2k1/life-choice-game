@@ -19,6 +19,12 @@ export type PersistedGameSave = {
   version: number;
   nextAvailableAt: Date | null;
   state: import("../game-engine/types.js").GameState;
+  journalMetadata: Array<{
+    turnNumber: number;
+    id: string;
+    createdAt: Date;
+    reflection: { id: string; viewedAt: Date | null } | null;
+  }>;
 };
 
 export class PersistenceError extends Error {
@@ -28,7 +34,7 @@ export class PersistenceError extends Error {
   }
 }
 
-function toInputJson(value: unknown): Prisma.InputJsonValue {
+export function toInputJson(value: unknown): Prisma.InputJsonValue {
   const serialized = JSON.stringify(value);
   if (serialized === undefined) {
     throw new PersistenceError("A persisted JSON value cannot be undefined.");
@@ -70,10 +76,13 @@ function mapJournalEntry(
     choiceLabel: string;
     journalNote: string;
     consequenceText: string;
+    createdAt: Date;
     reflection: {
+      id: string;
       unlockAtStoryMonth: number;
       trends: Prisma.JsonValue;
       commentary: string;
+      viewedAt: Date | null;
     } | null;
   }
 ): import("../game-engine/types.js").GameJournalEntry {
@@ -145,6 +154,14 @@ function mapGameSave(
 
   return {
     id: row.id,
+    journalMetadata: row.journalEntries.map((entry) => ({
+      turnNumber: entry.sequence,
+      id: entry.id,
+      createdAt: entry.createdAt,
+      reflection: entry.reflection
+        ? { id: entry.reflection.id, viewedAt: entry.reflection.viewedAt }
+        : null
+    })),
     isCurrent: row.isCurrent,
     version: row.version,
     nextAvailableAt: row.nextAvailableAt,
@@ -235,6 +252,177 @@ function createPayload(
   };
 }
 
+const persistedJournalInclude = {
+  journalEntries: {
+    orderBy: { sequence: "asc" as const },
+    include: { reflection: true }
+  }
+};
+
+async function findPersistedGameSave(
+  transaction: Prisma.TransactionClient,
+  saveId: string
+): Promise<PersistedGameSave> {
+  const row = await transaction.gameSave.findUniqueOrThrow({
+    where: { id: saveId },
+    include: persistedJournalInclude
+  });
+  return mapGameSave(row);
+}
+
+export async function createGameSaveInTransaction(
+  transaction: Prisma.TransactionClient,
+  userId: string,
+  state: import("../game-engine/types.js").GameState,
+  nextAvailableAt: Date | null,
+  options: { isCurrent?: boolean; version?: number } = {}
+): Promise<PersistedGameSave> {
+  const created = await transaction.gameSave.create({
+    data: {
+      user: { connect: { id: userId } },
+      ...createPayload(
+        state,
+        nextAvailableAt,
+        options.isCurrent ?? true,
+        options.version ?? 0
+      ),
+      journalEntries: {
+        create: state.journal.map((entry) => ({
+          sequence: entry.turnNumber,
+          eventId: entry.eventId,
+          choiceId: entry.choiceId,
+          storyAgeMonths: entry.ageMonths,
+          eventTitle: entry.eventTitle,
+          choiceLabel: entry.choiceLabel,
+          journalNote: entry.journalNote,
+          consequenceText: entry.consequenceText
+        }))
+      }
+    },
+    include: { journalEntries: true }
+  });
+
+  for (const journalEntry of state.journal) {
+    if (!journalEntry.reflection) continue;
+    const persistedJournal = created.journalEntries.find(
+      (entry) => entry.sequence === journalEntry.turnNumber
+    );
+    if (!persistedJournal) {
+      throw new PersistenceError(
+        `Could not persist reflection for journal sequence ${journalEntry.turnNumber}.`
+      );
+    }
+
+    await transaction.reflectionEntry.create({
+      data: {
+        saveId: created.id,
+        journalEntryId: persistedJournal.id,
+        unlockAtStoryMonth: journalEntry.reflection.unlockAtStoryMonth,
+        trends: toInputJson(journalEntry.reflection.trends),
+        commentary: journalEntry.reflection.commentary
+      }
+    });
+  }
+
+  return findPersistedGameSave(transaction, created.id);
+}
+
+export async function appendGameTurnInTransaction(
+  transaction: Prisma.TransactionClient,
+  saveId: string,
+  expectedVersion: number,
+  state: import("../game-engine/types.js").GameState,
+  nextAvailableAt: Date | null,
+  updatedAt: Date
+): Promise<PersistedGameSave> {
+  const latestEntry = state.journal.at(-1);
+  if (!latestEntry) {
+    throw new PersistenceError("An updated save must include its latest journal entry.");
+  }
+  const changed = await transaction.gameSave.updateMany({
+    where: { id: saveId, isCurrent: true, version: expectedVersion },
+    data: {
+      ...createPayload(state, nextAvailableAt, true, expectedVersion + 1),
+      updatedAt
+    }
+  });
+  if (changed.count !== 1) {
+    throw new PersistenceError("The save version changed during the game turn.");
+  }
+  const journalEntry = await transaction.journalEntry.create({
+    data: {
+      saveId,
+      sequence: latestEntry.turnNumber,
+      eventId: latestEntry.eventId,
+      choiceId: latestEntry.choiceId,
+      storyAgeMonths: latestEntry.ageMonths,
+      eventTitle: latestEntry.eventTitle,
+      choiceLabel: latestEntry.choiceLabel,
+      journalNote: latestEntry.journalNote,
+      consequenceText: latestEntry.consequenceText
+    }
+  });
+  if (latestEntry.reflection) {
+    await transaction.reflectionEntry.create({
+      data: {
+        saveId,
+        journalEntryId: journalEntry.id,
+        unlockAtStoryMonth: latestEntry.reflection.unlockAtStoryMonth,
+        trends: toInputJson(latestEntry.reflection.trends),
+        commentary: latestEntry.reflection.commentary
+      }
+    });
+  }
+  return findPersistedGameSave(transaction, saveId);
+}
+
+export async function archiveCurrentGameSaveInTransaction(
+  transaction: Prisma.TransactionClient,
+  saveId: string,
+  expectedVersion: number,
+  updatedAt: Date
+): Promise<void> {
+  const archived = await transaction.gameSave.updateMany({
+    where: { id: saveId, isCurrent: true, isEnded: true, version: expectedVersion },
+    data: { isCurrent: false, version: { increment: 1 }, updatedAt }
+  });
+  if (archived.count !== 1) {
+    throw new PersistenceError("The ended current save changed before it could be archived.");
+  }
+}
+
+export async function lockUserRowInTransaction(
+  transaction: Prisma.TransactionClient,
+  userId: string
+): Promise<boolean> {
+  const rows = await transaction.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid FOR UPDATE
+  `;
+  return rows.length === 1;
+}
+
+export async function lockCurrentGameSaveInTransaction(
+  transaction: Prisma.TransactionClient,
+  userId: string
+): Promise<void> {
+  await transaction.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "game_saves"
+    WHERE "user_id" = ${userId}::uuid AND "is_current" = TRUE
+    FOR UPDATE
+  `;
+}
+
+export async function loadCurrentGameSaveInTransaction(
+  transaction: Prisma.TransactionClient,
+  userId: string
+): Promise<PersistedGameSave | null> {
+  const row = await transaction.gameSave.findFirst({
+    where: { userId, isCurrent: true },
+    include: persistedJournalInclude
+  });
+  return row ? mapGameSave(row) : null;
+}
+
 export async function createGameSave(
   client: PrismaClient,
   userId: string,
@@ -242,79 +430,17 @@ export async function createGameSave(
   nextAvailableAt: Date | null,
   options: { isCurrent?: boolean; version?: number } = {}
 ): Promise<PersistedGameSave> {
-  const row = await client.$transaction(async (transaction) => {
-    const created = await transaction.gameSave.create({
-      data: {
-        user: { connect: { id: userId } },
-        ...createPayload(
-          state,
-          nextAvailableAt,
-          options.isCurrent ?? true,
-          options.version ?? 0
-        ),
-        journalEntries: {
-          create: state.journal.map((entry) => ({
-            sequence: entry.turnNumber,
-            eventId: entry.eventId,
-            choiceId: entry.choiceId,
-            storyAgeMonths: entry.ageMonths,
-            eventTitle: entry.eventTitle,
-            choiceLabel: entry.choiceLabel,
-            journalNote: entry.journalNote,
-            consequenceText: entry.consequenceText
-          }))
-        }
-      },
-      include: { journalEntries: true }
-    });
-
-    for (const journalEntry of state.journal) {
-      if (!journalEntry.reflection) continue;
-      const persistedJournal = created.journalEntries.find(
-        (entry) => entry.sequence === journalEntry.turnNumber
-      );
-      if (!persistedJournal) {
-        throw new PersistenceError(
-          `Could not persist reflection for journal sequence ${journalEntry.turnNumber}.`
-        );
-      }
-
-      await transaction.reflectionEntry.create({
-        data: {
-          save: { connect: { id: created.id } },
-          journalEntry: { connect: { id: persistedJournal.id } },
-          unlockAtStoryMonth: journalEntry.reflection.unlockAtStoryMonth,
-          trends: toInputJson(journalEntry.reflection.trends),
-          commentary: journalEntry.reflection.commentary
-        }
-      });
-    }
-
-    return transaction.gameSave.findUniqueOrThrow({
-      where: { id: created.id },
-      include: {
-        journalEntries: {
-          orderBy: { sequence: "asc" },
-          include: { reflection: true }
-        }
-      }
-    });
-  });
-  return mapGameSave(row);
+  return client.$transaction((transaction) =>
+    createGameSaveInTransaction(transaction, userId, state, nextAvailableAt, options)
+  );
 }
 
 export async function loadCurrentGameSave(
   client: PrismaClient,
   userId: string
 ): Promise<PersistedGameSave | null> {
-  const row = await client.gameSave.findFirst({
-    where: { userId, isCurrent: true },
-    include: {
-      journalEntries: {
-        orderBy: { sequence: "asc" },
-        include: { reflection: true }
-      }
-    }
-  });
-  return row ? mapGameSave(row) : null;
+  return client.$transaction(
+    (transaction) => loadCurrentGameSaveInTransaction(transaction, userId),
+    { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
+  );
 }
