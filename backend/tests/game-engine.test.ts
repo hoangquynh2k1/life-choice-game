@@ -110,7 +110,13 @@ function state(overrides: GameStateOverrides = {}): GameState {
     familyTags: overrides.familyTags ?? [],
     turnNumber: overrides.turnNumber ?? 0,
     journal: overrides.journal ?? [],
-    ending: overrides.ending ?? null
+    ending: overrides.ending ?? null,
+    personalOriginProfileId: overrides.personalOriginProfileId ?? "origin_test",
+    familyProfileId: overrides.familyProfileId ?? "family_test",
+    originConfigVersion: overrides.originConfigVersion ?? "0.1.0-experimental",
+    originSnapshot: overrides.originSnapshot ?? {},
+    familyContext: overrides.familyContext ?? {},
+    storyVersion: overrides.storyVersion ?? "0.1.0-experimental"
   };
 }
 

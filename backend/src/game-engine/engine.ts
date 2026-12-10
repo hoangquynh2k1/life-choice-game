@@ -76,6 +76,17 @@ function assertValidGameState(state: GameState): void {
       "turnNumber phải là số nguyên không âm."
     );
   }
+  if (
+    typeof state.personalOriginProfileId !== "string" ||
+    typeof state.familyProfileId !== "string" ||
+    typeof state.originConfigVersion !== "string" ||
+    typeof state.storyVersion !== "string"
+  ) {
+    throw new GameEngineError(
+      "INVALID_GAME_STATE",
+      "Trạng thái thiếu metadata Nhân, Duyên hoặc story version."
+    );
+  }
   if (!Array.isArray(state.tags) || !Array.isArray(state.familyTags) || !Array.isArray(state.journal)) {
     throw new GameEngineError("INVALID_GAME_STATE", "Trạng thái chứa danh sách không hợp lệ.");
   }
@@ -385,7 +396,13 @@ export function resolveChoice(
         summary: null,
         ageMonths: event.ageMonths,
         reason: "health_zero"
-      }
+      },
+      personalOriginProfileId: state.personalOriginProfileId,
+      familyProfileId: state.familyProfileId,
+      originConfigVersion: state.originConfigVersion,
+      originSnapshot: state.originSnapshot,
+      familyContext: state.familyContext,
+      storyVersion: state.storyVersion
     };
   }
 
@@ -423,7 +440,13 @@ export function resolveChoice(
         summary: nextEvent.storyText,
         ageMonths: nextEvent.ageMonths,
         reason: "story"
-      }
+      },
+      personalOriginProfileId: state.personalOriginProfileId,
+      familyProfileId: state.familyProfileId,
+      originConfigVersion: state.originConfigVersion,
+      originSnapshot: state.originSnapshot,
+      familyContext: state.familyContext,
+      storyVersion: state.storyVersion
     };
   }
 
@@ -435,7 +458,13 @@ export function resolveChoice(
     familyTags: [...state.familyTags],
     turnNumber: nextTurnNumber,
     journal,
-    ending: null
+    ending: null,
+    personalOriginProfileId: state.personalOriginProfileId,
+    familyProfileId: state.familyProfileId,
+    originConfigVersion: state.originConfigVersion,
+    originSnapshot: state.originSnapshot,
+    familyContext: state.familyContext,
+    storyVersion: state.storyVersion
   };
 }
 

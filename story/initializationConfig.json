@@ -1,0 +1,22 @@
+{
+  "status": "experimental",
+  "storyAgeMonths": 72,
+  "visibleStats": {
+    "health": 80,
+    "money": 0,
+    "mind": 70,
+    "social": 60
+  },
+  "originConfigVersion": "0.1.0-experimental",
+  "familyModifiers": {
+    "health": 0,
+    "money": 0,
+    "mind": 0,
+    "social": 0,
+    "karma": 0,
+    "burden": 0,
+    "morality": 0,
+    "wisdom": 0,
+    "willpower": 0
+  }
+}

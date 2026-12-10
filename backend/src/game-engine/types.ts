@@ -45,6 +45,12 @@ export type GameState = {
   turnNumber: number;
   journal: readonly GameJournalEntry[];
   ending: GameEnding | null;
+  personalOriginProfileId: string;
+  familyProfileId: string;
+  originConfigVersion: string;
+  originSnapshot: Readonly<Record<string, unknown>>;
+  familyContext: Readonly<Record<string, unknown>>;
+  storyVersion: string;
 };
 
 export type PublicReflection =

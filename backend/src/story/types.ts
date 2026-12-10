@@ -129,6 +129,24 @@ export type FamilyContextProfile = {
   data: FamilyContextData;
 };
 
+export type ExperimentalInitializationConfig = {
+  status: "experimental";
+  storyAgeMonths: number;
+  visibleStats: VisibleStatValues;
+  originConfigVersion: string;
+  familyModifiers: {
+    health: number;
+    money: number;
+    mind: number;
+    social: number;
+    karma: number;
+    burden: number;
+    morality: number;
+    wisdom: number;
+    willpower: number;
+  };
+};
+
 export type StoryValidationIssue = {
   path: string;
   message: string;
