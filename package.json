@@ -18,6 +18,7 @@
     "dev:frontend": "npm run dev --workspace=@life-choice/frontend",
     "build": "npm run build --workspace=@life-choice/shared && npm run build --workspace=@life-choice/backend && npm run build --workspace=@life-choice/frontend",
     "typecheck": "npm run build --workspace=@life-choice/shared && npm run typecheck --workspace=@life-choice/backend && npm run typecheck --workspace=@life-choice/frontend",
+    "test": "npm run build --workspace=@life-choice/shared && npm run test --workspace=@life-choice/backend",
     "db:generate": "npm run db:generate --workspace=@life-choice/backend",
     "db:migrate:dev": "npm run db:migrate:dev --workspace=@life-choice/backend"
   },

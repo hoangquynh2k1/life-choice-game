@@ -1,0 +1,44 @@
+[
+  {
+    "id": "origin_gentle_seed",
+    "data": {
+      "status": "experimental",
+      "description": "Thiện tâm, đồng cảm, cần học đặt giới hạn và quyết đoán.",
+      "draftStats": {
+        "karma": 85,
+        "burden": 35,
+        "morality": 63,
+        "wisdom": 46,
+        "willpower": 42
+      }
+    }
+  },
+  {
+    "id": "origin_inquiring_seed",
+    "data": {
+      "status": "experimental",
+      "description": "Ham quan sát, tìm hiểu, học cách chuyển hiểu biết thành hành động.",
+      "draftStats": {
+        "karma": 45,
+        "burden": 55,
+        "morality": 47,
+        "wisdom": 65,
+        "willpower": 48
+      }
+    }
+  },
+  {
+    "id": "origin_resilient_seed",
+    "data": {
+      "status": "experimental",
+      "description": "Bền bỉ, kiên trì, cần học tránh cố chấp.",
+      "draftStats": {
+        "karma": 60,
+        "burden": 80,
+        "morality": 48,
+        "wisdom": 44,
+        "willpower": 66
+      }
+    }
+  }
+]

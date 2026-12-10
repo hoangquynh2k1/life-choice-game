@@ -1,0 +1,29 @@
+[
+  {
+    "id": "family_warm_sheltered",
+    "data": {
+      "status": "experimental",
+      "familyContext": "Gia đình ấm áp, đôi khi bao bọc.",
+      "openingDescription": "Bạn lớn lên trong một gia đình ấm áp, nơi người thân quan tâm sát sao. Sự chở che mang lại cảm giác an toàn, đồng thời tạo cơ hội để dần khám phá điều mình có thể tự làm.",
+      "familyTags": ["warm_support", "sheltered_upbringing"]
+    }
+  },
+  {
+    "id": "family_conflicted",
+    "data": {
+      "status": "experimental",
+      "familyContext": "Gia đình có nhiều bất đồng; trải nghiệm của mỗi thành viên có thể khác nhau.",
+      "openingDescription": "Trong gia đình bạn đôi lúc có những bất đồng. Bạn dần quan sát cách mọi người trò chuyện và tìm sự hỗ trợ phù hợp; hoàn cảnh này không quyết định phẩm chất hay lựa chọn của bạn.",
+      "familyTags": ["family_disagreement", "varied_caregiving"]
+    }
+  },
+  {
+    "id": "family_modest_connected",
+    "data": {
+      "status": "experimental",
+      "familyContext": "Gia đình giản dị, nguồn lực vật chất có giới hạn nhưng mọi người gắn bó.",
+      "openingDescription": "Gia đình bạn sống giản dị và có nguồn lực vật chất hạn chế. Mọi người gắn bó, chia sẻ trong khả năng của mình và cùng tìm cách đi qua những ngày thường.",
+      "familyTags": ["modest_resources", "family_connectedness"]
+    }
+  }
+]
