@@ -1,6 +1,6 @@
 # Life Choice Game — Ngã Rẽ Cuộc Đời
 
-> **Trạng thái:** Đang hoàn thiện đặc tả và chuẩn bị xây dựng MVP. Chưa có bản game chạy được hoặc bộ kiểm thử đã thực thi được xác nhận.
+> **Trạng thái:** Bộ khung M1 đã khởi tạo; đã kiểm tra cài dependencies, TypeScript, build và kết nối API health. Chưa triển khai luật game, đăng nhập hoặc kịch bản.
 >
 > **Tài liệu tham chiếu:** Bộ đặc tả V2, cập nhật ngày 10/12/2026.
 
@@ -82,11 +82,12 @@ life-choice-game/
 │   ├── PROJECT_HANDBOOK.md        # Sổ tay tổng thể
 │   ├── DECISIONS.md               # Các quyết định đã duyệt
 │   └── 01_... đến 08_...          # Đặc tả kỹ thuật theo chủ đề
-├── frontend/                       # Dự kiến tạo khi triển khai
-└── backend/                        # Dự kiến tạo khi triển khai
+├── frontend/                       # React + TypeScript + Vite
+├── backend/                        # Express + TypeScript + Prisma
+└── shared/                         # Kiểu dữ liệu dùng chung cho workspace
 ```
 
-`frontend/` và `backend/` là **cấu trúc dự kiến**, chưa khẳng định các thư mục này đã tồn tại.
+Các workspace trên hiện mới là bộ khung M1; chưa có đăng nhập, Game Engine, luật nhân quả hoặc dữ liệu kịch bản.
 
 ## Bắt đầu tham gia dự án
 
@@ -99,7 +100,17 @@ life-choice-game/
 
 **Nếu bạn là người thiết lập dự án lần đầu:** mở thư mục gốc bằng VS Code; khởi tạo Git nếu chưa có; kiểm tra file trước khi commit; commit một mốc tài liệu; sau đó có thể publish lên repository GitHub **Private**. Không commit file `.env`, token, PIN thật, mật khẩu hoặc khóa bí mật.
 
-**Lệnh chạy ứng dụng:** chưa được cung cấp vì repository chưa có bộ khung code được xác minh. Sau khi khởi tạo frontend/backend, cần bổ sung chính xác các lệnh cài đặt, chạy, test và cấu hình môi trường vào đây.
+## Chạy bộ khung M1
+
+Cần Node.js `>=22.12.0` và npm `>=10`. Sao chép `.env.example` thành `.env`; để chạy PostgreSQL cục bộ, khởi động Docker Compose trước. Backend healthcheck không phụ thuộc cơ sở dữ liệu.
+
+```bash
+npm install
+docker compose up -d postgres
+npm run dev
+```
+
+Frontend chạy trên `http://localhost:5173` và chuyển tiếp `/api` tới Backend tại `http://localhost:3001`. Kiểm tra trực tiếp bằng `http://localhost:3001/api/health`. Các lệnh `npm run typecheck` và `npm run build` kiểm tra TypeScript/build. Prisma chỉ được chuẩn bị ở M1; chưa có model gameplay hay migration dữ liệu game.
 
 ## Lộ trình tiếp theo
 
