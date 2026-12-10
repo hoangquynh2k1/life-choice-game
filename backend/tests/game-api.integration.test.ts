@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createApp } from "../src/app.js";
+import { AuthService } from "../src/auth/auth-service.js";
 import { GameService } from "../src/game-service/service.js";
 import { createCsrfToken } from "../src/http/game-auth.js";
 import {
@@ -107,13 +108,20 @@ function createApi(
   });
   const app = createApp({
     service,
+    authService: new AuthService({
+      client,
+      gameService: service,
+      csrfSecret,
+      clock: () => apiNow
+    }),
     auth: {
       client,
       csrfSecret,
       trustedOrigins: [trustedOrigin],
       cookieName: "life_session",
       clock: () => apiNow
-    }
+    },
+    clientAddress: () => "game-api-integration"
   });
   return { app, service };
 }

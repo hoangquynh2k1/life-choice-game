@@ -13,3 +13,6 @@ backend/prisma/migrations/*
 !backend/prisma/migrations/20261210190000_initial_game_storage/
 backend/prisma/migrations/20261210190000_initial_game_storage/*
 !backend/prisma/migrations/20261210190000_initial_game_storage/migration.sql
+!backend/prisma/migrations/20261210230000_auth_rate_limit_buckets/
+backend/prisma/migrations/20261210230000_auth_rate_limit_buckets/*
+!backend/prisma/migrations/20261210230000_auth_rate_limit_buckets/migration.sql

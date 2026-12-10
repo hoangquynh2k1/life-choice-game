@@ -1,11 +1,13 @@
 import {
   createHash,
-  createHmac,
   randomUUID,
   timingSafeEqual
 } from "node:crypto";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { createCsrfToken } from "../auth/csrf.js";
 import type { PrismaClient } from "../generated/prisma/client.js";
+
+export { createCsrfToken } from "../auth/csrf.js";
 
 export type GameAuthOptions = {
   client: PrismaClient;
@@ -19,16 +21,6 @@ export type AuthenticatedRequestLocals = {
   userId: string;
   sessionId: string;
 };
-
-export function createCsrfToken(
-  csrfSecret: string,
-  sessionId: string,
-  userId: string
-): string {
-  return createHmac("sha256", csrfSecret)
-    .update(`${sessionId}${userId}`)
-    .digest("hex");
-}
 
 function getCookieValue(request: Request, cookieName: string): string | null {
   const cookieHeader = request.headers.cookie;
@@ -44,7 +36,7 @@ function getCookieValue(request: Request, cookieName: string): string | null {
   return matches[0];
 }
 
-function hasTrustedOrigin(request: Request, trustedOrigins: readonly string[]): boolean {
+export function hasTrustedOrigin(request: Request, trustedOrigins: readonly string[]): boolean {
   const origin = request.get("origin");
   if (!origin) return false;
   try {

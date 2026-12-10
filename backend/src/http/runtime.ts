@@ -1,7 +1,9 @@
+import { randomInt } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createApp } from "../app.js";
-import { GameService, type ProfileSelection } from "../game-service/service.js";
+import { AuthService } from "../auth/auth-service.js";
+import { GameService } from "../game-service/service.js";
 import { createPrismaClient } from "../storage/prisma.js";
 import type {
   ExperimentalInitializationConfig,
@@ -34,13 +36,6 @@ function requiredPositiveInteger(name: string): number {
   return parsed;
 }
 
-function configuredProfileSelection(): ProfileSelection {
-  return {
-    personalOriginProfileId: requiredEnvironment("PERSONAL_ORIGIN_PROFILE_ID"),
-    familyProfileId: requiredEnvironment("FAMILY_PROFILE_ID")
-  };
-}
-
 export function createRuntimeApp() {
   const databaseUrl = requiredEnvironment("DATABASE_URL");
   const csrfSecret = requiredEnvironment("CSRF_SECRET");
@@ -67,10 +62,18 @@ export function createRuntimeApp() {
     familyProfiles,
     initializationConfig,
     entryAgeMonths: initializationConfig.storyAgeMonths,
-    selectProfiles: () => configuredProfileSelection(),
+    selectProfiles: (personal, family) => ({
+      personalOriginProfileId: personal[randomInt(personal.length)].id,
+      familyProfileId: family[randomInt(family.length)].id
+    }),
     clock: () => new Date(),
     idempotencyExpiresAt: (_operation, serverNow) =>
       new Date(serverNow.getTime() + idempotencyRetentionMs)
+  });
+  const authService = new AuthService({
+    client,
+    gameService: service,
+    csrfSecret
   });
   const auth: GameApiOptions["auth"] = {
     client,
@@ -81,7 +84,7 @@ export function createRuntimeApp() {
       : "life_session"
   };
   return {
-    app: createApp({ service, auth }),
+    app: createApp({ service, authService, auth }),
     async close() {
       await client.$disconnect();
     }

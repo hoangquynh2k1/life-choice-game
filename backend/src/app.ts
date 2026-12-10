@@ -1,5 +1,6 @@
 import express from "express";
 import type { HealthResponse } from "@life-choice/shared";
+import { createAuthRouter } from "./http/auth-routes.js";
 import { createGameRouter, type GameApiOptions } from "./http/game-routes.js";
 
 export function createApp(gameApi?: GameApiOptions) {
@@ -11,6 +12,11 @@ export function createApp(gameApi?: GameApiOptions) {
   });
 
   if (gameApi) {
+    app.use("/api", createAuthRouter({
+      service: gameApi.authService,
+      auth: gameApi.auth,
+      clientAddress: gameApi.clientAddress
+    }));
     app.use("/api", createGameRouter(gameApi));
   }
 

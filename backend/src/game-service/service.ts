@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
-import { Prisma, type PrismaClient } from "../generated/prisma/client.js";
+import {
+  Prisma,
+  type PrismaClient
+} from "../generated/prisma/client.js";
 import {
   GameEngineError,
   getAvailableChoices,
@@ -594,6 +597,56 @@ export class GameService {
     this.eventById = new Map(options.events.map((event) => [event.id, event]));
   }
 
+  private initializeNewLife(): GameState {
+    const selection = this.options.selectProfiles(
+      this.options.personalProfiles,
+      this.options.familyProfiles
+    );
+    try {
+      return initializeGameState(
+        this.options.personalProfiles,
+        this.options.familyProfiles,
+        selection.personalOriginProfileId,
+        selection.familyProfileId,
+        this.options.initializationConfig,
+        this.options.manifest,
+        this.options.entryAgeMonths
+      );
+    } catch (error) {
+      if (!(error instanceof InitializationError)) throw error;
+      throw new GameServiceError(
+        "STORY_PACK_UNAVAILABLE",
+        "The configured profiles or initialization data are unavailable.",
+        { reason: error.code }
+      );
+    }
+  }
+
+  async createInitialLifeInTransaction(
+    transaction: Prisma.TransactionClient,
+    userId: string,
+    now: Date
+  ): Promise<PublicGameStateDto> {
+    assertValidDate(now, "serverNow");
+    if (!await lockUserRowInTransaction(transaction, userId)) {
+      throw new GameServiceError("USER_NOT_FOUND", "The user does not exist.");
+    }
+    if (await loadCurrentGameSaveInTransaction(transaction, userId)) {
+      throw new GameServiceError(
+        "RESTART_NOT_ALLOWED",
+        "The user already has a current life."
+      );
+    }
+    const created = await createGameSaveInTransaction(
+      transaction,
+      userId,
+      this.initializeNewLife(),
+      now,
+      { isCurrent: true, version: 0 }
+    );
+    return buildPublicState(created, this.options.events, now);
+  }
+
   async startNewLife(
     userId: string,
     idempotencyKey: string,
@@ -640,29 +693,7 @@ export class GameService {
         );
       }
 
-      const selection = this.options.selectProfiles(
-        this.options.personalProfiles,
-        this.options.familyProfiles
-      );
-      let initialState: GameState;
-      try {
-        initialState = initializeGameState(
-          this.options.personalProfiles,
-          this.options.familyProfiles,
-          selection.personalOriginProfileId,
-          selection.familyProfileId,
-          this.options.initializationConfig,
-          this.options.manifest,
-          this.options.entryAgeMonths
-        );
-      } catch (error) {
-        if (!(error instanceof InitializationError)) throw error;
-        throw new GameServiceError(
-          "STORY_PACK_UNAVAILABLE",
-          "The configured profiles or initialization data are unavailable.",
-          { reason: error.code }
-        );
-      }
+      const initialState = this.initializeNewLife();
 
       if (current) {
         await archiveCurrentGameSaveInTransaction(

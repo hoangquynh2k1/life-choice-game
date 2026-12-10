@@ -8,6 +8,7 @@ import {
   GameServiceError,
   type GameService
 } from "../game-service/service.js";
+import type { AuthService } from "../auth/auth-service.js";
 import { PersistenceError } from "../storage/prisma.js";
 import {
   createGameAuthMiddleware,
@@ -16,7 +17,9 @@ import {
 
 export type GameApiOptions = {
   service: GameService;
+  authService: AuthService;
   auth: GameAuthOptions;
+  clientAddress?: (request: Request) => string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
