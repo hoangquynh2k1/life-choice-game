@@ -5,21 +5,27 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "prebuild": "node scripts/generate-prisma.mjs",
     "build": "tsc -p tsconfig.json",
+    "pretypecheck": "node scripts/generate-prisma.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
-    "test": "tsx --test tests/story-validator.test.ts tests/story-pack.test.ts tests/game-engine.test.ts tests/game-init-simulation.test.ts",
+    "pretest": "node scripts/generate-prisma.mjs",
+    "test": "tsx --test tests/story-validator.test.ts tests/story-pack.test.ts tests/game-engine.test.ts tests/game-init-simulation.test.ts tests/persistence.integration.test.ts",
     "db:generate": "prisma generate --schema prisma/schema.prisma",
     "db:migrate:dev": "prisma migrate dev --schema prisma/schema.prisma"
   },
   "dependencies": {
-    "@prisma/client": "^7.10.1",
     "@life-choice/shared": "*",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "dotenv": "^17.2.2",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^24.10.1",
+    "@types/pg": "^8.23.1",
     "prisma": "^7.10.1",
     "tsx": "^4.20.6"
   }

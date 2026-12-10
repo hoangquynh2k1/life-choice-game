@@ -6,3 +6,123 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id        String              @id @default(uuid()) @db.Uuid
+  phoneE164 String              @unique @map("phone_e164") @db.VarChar(16)
+  pinHash   String              @map("pin_hash") @db.Text
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions  AuthSession[]
+  saves     GameSave[]
+  requests  IdempotencyRecord[]
+
+  @@map("users")
+}
+
+model AuthSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
+}
+
+model GameSave {
+  id                      String              @id @default(uuid()) @db.Uuid
+  userId                  String              @map("user_id") @db.Uuid
+  isCurrent               Boolean             @default(true) @map("is_current")
+  storyAgeMonths          Int                 @map("story_age_months")
+  currentEventId          String?             @map("current_event_id") @db.VarChar(100)
+  health                  Int
+  money                   Int
+  mind                    Int
+  social                  Int
+  karma                   Int
+  burden                  Int
+  morality                Int
+  wisdom                  Int
+  willpower               Int
+  personalOriginProfileId String              @map("personal_origin_profile_id") @db.VarChar(100)
+  familyProfileId         String              @map("family_profile_id") @db.VarChar(100)
+  originConfigVersion     String              @map("origin_config_version") @db.VarChar(64)
+  originSnapshot          Json                @map("origin_snapshot") @db.JsonB
+  familyContext           Json                @map("family_context") @db.JsonB
+  tags                    Json                @default("[]") @db.JsonB
+  storyVersion            String              @map("story_version") @db.VarChar(64)
+  nextAvailableAt         DateTime?           @map("next_available_at") @db.Timestamptz(3)
+  isEnded                 Boolean             @default(false) @map("is_ended")
+  endingId                String?             @map("ending_id") @db.VarChar(100)
+  endingTitle             String?             @map("ending_title") @db.VarChar(255)
+  endingType              String?             @map("ending_type") @db.VarChar(8)
+  endingSummary           String?             @map("ending_summary") @db.Text
+  version                 Int                 @default(0)
+  createdAt               DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user                    User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  journalEntries          JournalEntry[]
+  reflections             ReflectionEntry[]
+  requests                IdempotencyRecord[]
+
+  @@index([userId, createdAt])
+  @@map("game_saves")
+}
+
+model JournalEntry {
+  id              String           @id @default(uuid()) @db.Uuid
+  saveId          String           @map("save_id") @db.Uuid
+  sequence        Int
+  eventId         String           @map("event_id") @db.VarChar(100)
+  choiceId        String           @map("choice_id") @db.VarChar(100)
+  storyAgeMonths  Int              @map("story_age_months")
+  eventTitle      String           @map("event_title") @db.Text
+  choiceLabel     String           @map("choice_label") @db.Text
+  journalNote     String           @map("journal_note") @db.Text
+  consequenceText String           @map("consequence_text") @db.Text
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  save            GameSave         @relation(fields: [saveId], references: [id], onDelete: Restrict)
+  reflection      ReflectionEntry?
+
+  @@unique([saveId, sequence])
+  @@index([saveId, createdAt])
+  @@map("journal_entries")
+}
+
+model ReflectionEntry {
+  id                 String       @id @default(uuid()) @db.Uuid
+  saveId             String       @map("save_id") @db.Uuid
+  journalEntryId     String       @unique @map("journal_entry_id") @db.Uuid
+  unlockAtStoryMonth Int          @map("unlock_at_story_month")
+  trends             Json         @db.JsonB
+  commentary         String       @db.Text
+  viewedAt           DateTime?    @map("viewed_at") @db.Timestamptz(3)
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  save               GameSave     @relation(fields: [saveId], references: [id], onDelete: Restrict)
+  journalEntry       JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+
+  @@index([saveId, unlockAtStoryMonth])
+  @@map("reflection_entries")
+}
+
+model IdempotencyRecord {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  saveId             String   @map("save_id") @db.Uuid
+  operation          String   @db.VarChar(16)
+  requestKey         String   @map("request_key") @db.VarChar(128)
+  requestFingerprint String   @map("request_fingerprint") @db.VarChar(64)
+  responseBody       Json     @map("response_body") @db.JsonB
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt          DateTime @map("expires_at") @db.Timestamptz(3)
+  user               User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  save               GameSave @relation(fields: [saveId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, operation, requestKey])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}

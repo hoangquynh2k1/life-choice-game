@@ -9,3 +9,7 @@ coverage/
 backend/src/generated/
 backend/prisma/migrations/*
 !backend/prisma/migrations/.gitkeep
+!backend/prisma/migrations/migration_lock.toml
+!backend/prisma/migrations/20261210190000_initial_game_storage/
+backend/prisma/migrations/20261210190000_initial_game_storage/*
+!backend/prisma/migrations/20261210190000_initial_game_storage/migration.sql
