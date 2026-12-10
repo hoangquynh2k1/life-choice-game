@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "2.0",
+  "storyVersion": "0.1.0-experimental",
+  "entryEventId": "evt_06_first_day",
+  "eventsFile": "storyEvents.json",
+  "language": "vi-VN"
+}

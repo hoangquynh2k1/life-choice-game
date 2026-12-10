@@ -1,0 +1,334 @@
+[
+  {
+    "id": "evt_06_first_day",
+    "ageMonths": 72,
+    "stage": "Tuổi thơ",
+    "title": "Ngày đầu đến lớp",
+    "storyText": "Trước ngày đầu đến lớp, bạn nghĩ về những điều mình muốn khám phá và những người bạn có thể gặp.",
+    "characterStage": "child",
+    "conditions": {},
+    "isEnding": false,
+    "endingType": null,
+    "endingTitle": null,
+    "choices": [
+      {
+        "id": "opt_a",
+        "label": "Kể với người thân điều mình mong chờ",
+        "hiddenCondition": null,
+        "consequenceText": "Cuộc trò chuyện giúp bạn gọi tên điều mình tò mò.",
+        "journalNote": "Bạn chia sẻ với người thân về ngày đầu đến lớp.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 1, "willpower": 0 },
+          "addTags": ["shared_first_day"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_08_shared_task"
+      },
+      {
+        "id": "opt_b",
+        "label": "Tự chuẩn bị đồ dùng theo cách của mình",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn thử sắp xếp mọi thứ và nhận ra mình còn muốn hỏi thêm vài điều.",
+        "journalNote": "Bạn tự chuẩn bị cho ngày đầu đến lớp.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 0 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 0, "willpower": 1 },
+          "addTags": ["prepared_first_day"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_08_shared_task"
+      }
+    ]
+  },
+  {
+    "id": "evt_08_shared_task",
+    "ageMonths": 96,
+    "stage": "Tuổi thơ",
+    "title": "Một việc làm chung",
+    "storyText": "Lớp bạn cùng chuẩn bị một góc trưng bày. Mỗi người có một ý tưởng khác nhau về cách bắt đầu.",
+    "characterStage": "child",
+    "conditions": {},
+    "isEnding": false,
+    "endingType": null,
+    "endingTitle": null,
+    "choices": [
+      {
+        "id": "opt_a",
+        "label": "Rủ một bạn cùng chọn việc để làm",
+        "hiddenCondition": null,
+        "consequenceText": "Hai bạn tìm được một phần việc có thể cùng bắt đầu.",
+        "journalNote": "Bạn mời một người bạn cùng tham gia việc chung.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 0, "social": 2 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 0, "willpower": 0 },
+          "addTags": ["invited_classmate"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_10_family_conversation"
+      },
+      {
+        "id": "opt_b",
+        "label": "Đề nghị chia việc theo điều mỗi người muốn thử",
+        "hiddenCondition": null,
+        "consequenceText": "Nhóm thống nhất cách chia việc sau khi nghe các ý kiến.",
+        "journalNote": "Bạn đề nghị cả nhóm nói về phần việc mình muốn thử.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 0, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 1, "willpower": 0 },
+          "addTags": ["shared_task_plan"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_13_group_project"
+      }
+    ]
+  },
+  {
+    "id": "evt_10_family_conversation",
+    "ageMonths": 120,
+    "stage": "Tuổi thơ",
+    "title": "Một câu chuyện ở nhà",
+    "storyText": "Trong một buổi tối, người thân hỏi bạn muốn kể điều gì đã xảy ra ở lớp. Mỗi người trong nhà có thể có cách trò chuyện riêng.",
+    "characterStage": "child",
+    "conditions": {},
+    "isEnding": false,
+    "endingType": null,
+    "endingTitle": null,
+    "choices": [
+      {
+        "id": "opt_a",
+        "label": "Kể điều khiến mình vui",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn và người thân có thêm một điều để cùng nhớ.",
+        "journalNote": "Bạn chia sẻ một chuyện vui ở lớp.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 0, "willpower": 0 },
+          "addTags": ["shared_good_memory"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_16_responsibility"
+      },
+      {
+        "id": "opt_b",
+        "label": "Nói điều mình còn đang thắc mắc",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn nhận được thêm một góc nhìn để suy nghĩ.",
+        "journalNote": "Bạn hỏi người thân về điều mình chưa hiểu.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 0 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 1, "willpower": 0 },
+          "addTags": ["asked_at_home"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_16_responsibility"
+      }
+    ]
+  },
+  {
+    "id": "evt_13_group_project",
+    "ageMonths": 156,
+    "stage": "Tuổi mới lớn",
+    "title": "Một dự án của lớp",
+    "storyText": "Nhiều năm sau, lớp bạn chuẩn bị một dự án chung. Kế hoạch ban đầu cần điều chỉnh khi các bạn nhận ra mình có lịch trình khác nhau.",
+    "characterStage": "teen",
+    "conditions": {},
+    "isEnding": false,
+    "endingType": null,
+    "endingTitle": null,
+    "choices": [
+      {
+        "id": "opt_a",
+        "label": "Cùng nhóm xem lại thời gian của mọi người",
+        "hiddenCondition": null,
+        "consequenceText": "Nhóm chọn được một kế hoạch phù hợp hơn với các thành viên.",
+        "journalNote": "Bạn cùng nhóm điều chỉnh kế hoạch dự án.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 1, "willpower": 0 },
+          "addTags": ["revised_group_plan"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_16_responsibility"
+      },
+      {
+        "id": "opt_b",
+        "label": "Nhận phần việc mình có thể hoàn thành",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn hoàn thành phần đã nhận và báo lại cho nhóm.",
+        "journalNote": "Bạn chọn một phần việc vừa sức trong dự án.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 0, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 0, "willpower": 1 },
+          "addTags": ["completed_group_task"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_16_responsibility"
+      }
+    ]
+  },
+  {
+    "id": "evt_16_responsibility",
+    "ageMonths": 192,
+    "stage": "Tuổi trẻ",
+    "title": "Một lời hứa cần xem lại",
+    "storyText": "Bạn nhận ra mình đã hứa giúp một người bạn nhưng lịch trình thay đổi. Có nhiều cách để nói rõ điều mình có thể làm.",
+    "characterStage": "teen",
+    "conditions": {},
+    "isEnding": false,
+    "endingType": null,
+    "endingTitle": null,
+    "choices": [
+      {
+        "id": "opt_a",
+        "label": "Thành thật về phần mình chưa thể hoàn thành",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn và người bạn cùng tìm cách điều chỉnh lời hứa.",
+        "journalNote": "Bạn nói rõ điều mình có thể và chưa thể làm.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 0, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 2, "wisdom": 0, "willpower": 0 },
+          "addTags": ["revisited_promise"],
+          "removeTags": []
+        },
+        "reflection": {
+          "unlockAfterStoryMonths": 12,
+          "trends": [
+            {
+              "dimension": "morality",
+              "direction": "increase",
+              "label": "Sự ngay thẳng trong lời hứa"
+            }
+          ],
+          "commentary": "Khi nhìn lại, bạn có thể nhớ cách hai người đã cùng điều chỉnh điều mình mong đợi."
+        },
+        "cooldownHours": 1,
+        "nextEventId": "evt_30_community_project"
+      },
+      {
+        "id": "opt_b",
+        "label": "Kiểm tra lại lịch rồi đề xuất một thời điểm khác",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn đưa ra một phương án cụ thể để cả hai cân nhắc.",
+        "journalNote": "Bạn xem lại lịch trước khi đề xuất thời điểm mới.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 2, "willpower": 0 },
+          "addTags": ["checked_schedule"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_30_community_project"
+      },
+      {
+        "id": "opt_c",
+        "label": "Tìm một người đáng tin để cùng chuẩn bị cuộc trò chuyện",
+        "hiddenCondition": {
+          "minBurden": 80,
+          "minWisdom": 40,
+          "requiredFamilyTags": ["family_disagreement"]
+        },
+        "consequenceText": "Bạn chuẩn bị lời mình muốn nói cùng một người đáng tin.",
+        "journalNote": "Bạn tìm sự hỗ trợ phù hợp trước một cuộc trò chuyện khó.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 2 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 1, "willpower": 0 },
+          "addTags": ["prepared_supported_conversation"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_30_community_project"
+      }
+    ]
+  },
+  {
+    "id": "evt_30_community_project",
+    "ageMonths": 360,
+    "stage": "Tuổi trưởng thành",
+    "title": "Một dự án trong khu phố",
+    "storyText": "Bạn cùng một nhóm người trong khu phố chuẩn bị một hoạt động chung. Mọi người có thể đóng góp theo những cách khác nhau.",
+    "characterStage": "adult",
+    "conditions": {},
+    "isEnding": false,
+    "endingType": null,
+    "endingTitle": null,
+    "choices": [
+      {
+        "id": "opt_a",
+        "label": "Nhận điều phối một phần công việc",
+        "hiddenCondition": null,
+        "consequenceText": "Bạn cùng mọi người sắp xếp các phần việc và thời gian.",
+        "journalNote": "Bạn nhận điều phối một phần của dự án khu phố.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 0, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 1, "willpower": 1 },
+          "addTags": ["coordinated_community_project"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_ending_life_reflection"
+      },
+      {
+        "id": "opt_b",
+        "label": "Đóng góp một phần việc phù hợp với mình",
+        "hiddenCondition": null,
+        "consequenceText": "Phần việc của bạn bổ sung vào công sức chung của mọi người.",
+        "journalNote": "Bạn đóng góp theo cách phù hợp với mình.",
+        "effects": {
+          "visible": { "health": 0, "money": 0, "mind": 1, "social": 1 },
+          "hidden": { "karma": 0, "burden": 0 },
+          "traits": { "morality": 0, "wisdom": 0, "willpower": 1 },
+          "addTags": ["contributed_community_project"],
+          "removeTags": []
+        },
+        "reflection": null,
+        "cooldownHours": 1,
+        "nextEventId": "evt_ending_life_reflection"
+      }
+    ]
+  },
+  {
+    "id": "evt_ending_life_reflection",
+    "ageMonths": 864,
+    "stage": "Tuổi già",
+    "title": "Những điều còn ở lại",
+    "storyText": "Ở tuổi già, bạn nhìn lại những lần đã học hỏi, thay đổi dự định và cùng người khác tìm cách bước tiếp.",
+    "characterStage": "senior",
+    "conditions": {},
+    "isEnding": true,
+    "endingType": "late",
+    "endingTitle": "Một đời nhiều ngã rẽ",
+    "choices": []
+  }
+]
